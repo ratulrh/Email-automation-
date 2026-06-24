@@ -1,0 +1,193 @@
+{
+  "name": "Email_send_auto",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -944,
+        -400
+      ],
+      "id": "7578f136-455e-496a-b68e-49b9d48a448b",
+      "name": "Create a draft",
+      "webhookId": "64056bef-aed6-49ed-bc4a-3c43a876f727",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "M2c2KyMbfa37czOp",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Gmail Trigger').item.json.From }}",
+        "subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+        "emailType": "text",
+        "message": "={{ $('Message a model').item.json.content.parts[0].text }}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -736,
+        -400
+      ],
+      "id": "577571b1-2105-4d0f-98c3-437b83b71681",
+      "name": "Send a message",
+      "webhookId": "d0673812-5f25-454d-81df-a28f937422c8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "M2c2KyMbfa37czOp",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1840,
+        -688
+      ],
+      "id": "994591ff-f3de-4b19-99af-813595649cbd",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "M2c2KyMbfa37czOp",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1632,
+        -688
+      ],
+      "id": "be3a06eb-39cb-457d-ad09-a3284633eeab",
+      "name": "Get a message1",
+      "webhookId": "c97e17b6-4837-45c6-b01b-84069703a045",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "M2c2KyMbfa37czOp",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert AI Email Assistant. Your job is to read the incoming email snippet and write a polite, helpful, and professional reply in Bengali.\n\nIncoming Email Snippet:\n\"{{ $json.snippet }}\"\n\nInstructions for the Reply:\n1. Identify the core language or context. Always reply in fluent, natural Bengali.\n2. If the email is a general greeting or query, acknowledge it warmly and state that our team will review and get back to them very soon.\n3. Keep the tone professional, respectful, and corporate.\n4. Do NOT make up any false information or promises.\n5. Keep the reply concise (within 2-4 sentences).\n6. Do NOT include any placeholder brackets like [Your Name] or [Company Name] at the end. Just end with a professional closing phrase like \"ধন্যবাদ ও কৃতজ্ঞতা সহ,\".\n\nProfessional Bengali Reply:"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -1424,
+        -688
+      ],
+      "id": "d0fe253c-b327-4c71-a718-fb7e50675518",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7AvaU9woI7OLm2os",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message1": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "09a0c598-f8b3-4d92-b17b-6c89471718e9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3db947cd4977c9dcdf7e5aaeafdafc1e3502011e25485e21a2ccd9561f4603ae"
+  },
+  "nodeGroups": [],
+  "id": "wCiHMr9GreLHqJ2n",
+  "tags": []
+}
